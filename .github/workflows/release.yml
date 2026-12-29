@@ -1,0 +1,48 @@
+# Push a tag such as v1.2.0 (matching the VERSION file) to publish a release.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Tag matches VERSION
+        run: test "$TAG" = "v$(cat VERSION)"
+      - run: python -m unittest discover -s tests
+      - run: python scripts/build.py --repo "$GITHUB_REPOSITORY"
+      - name: Release notes
+        run: awk -v v="## ${TAG#v}" 'index($0, "## ") == 1 { on = ($0 == v || index($0, v " ") == 1); next } on' CHANGELOG.md > build/notes.md
+      # Apple signs shortcuts through its own service, which can refuse machines without an
+      # Apple Account. In that case the release stays a draft until you add the signed file.
+      - name: Sign
+        id: sign
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/build.py --sign --repo "$GITHUB_REPOSITORY"
+      - name: Publish
+        if: steps.sign.outcome == 'success'
+        run: gh release create "$TAG" dist/iDLP.shortcut build/idlp.py --title "iDLP ${TAG#v}" --notes-file build/notes.md
+      - name: Draft, needs a signed file
+        if: steps.sign.outcome != 'success'
+        run: |
+          gh release create "$TAG" build/idlp.py --draft --title "iDLP ${TAG#v}" --notes-file build/notes.md
+          {
+            echo "### Signing did not work on this runner"
+            echo "Finish the release from a Mac that is signed in to iCloud:"
+            echo '```'
+            echo "git checkout $TAG"
+            echo "python3 scripts/build.py --sign --repo $GITHUB_REPOSITORY"
+            echo "gh release upload $TAG dist/iDLP.shortcut && gh release edit $TAG --draft=false"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::The release is a draft. See the job summary for the last step."

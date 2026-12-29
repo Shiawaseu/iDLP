@@ -1,0 +1,33 @@
+name: Something does not work
+description: A download fails or the shortcut misbehaves
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please run **Tools, Update yt-dlp and gallery-dl** first, and check that the link opens in your browser.
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: The page you tried to download. Leave out private links.
+  - type: input
+    id: device
+    attributes:
+      label: Device and system
+      placeholder: iPhone 17, iOS 27.2, a-Shell mini
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you picked in the menu, and what you saw instead of the download.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: The text behind "Show details", and the result of Tools, Health check.
+      render: text
