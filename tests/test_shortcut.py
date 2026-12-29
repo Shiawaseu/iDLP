@@ -202,9 +202,9 @@ class Flow(unittest.TestCase):
              {'mode': 'video', 'o': {'quality': '2160', 'codec': 'any'}}),
             (['Choose options', 'Audio in another format', 'MP3'], {'mode': 'audio', 'o': {'audio_format': 'mp3'}}),
             (['Choose options', 'Video with subtitles', 'en,ar'],
-             {'mode': 'video', 'o': {'sub_langs': 'en,ar', 'subtitles': 'embed'}}),
+             {'mode': 'video', 'o': {'sub_langs': 'en,ar ', 'subtitles': 'embed'}}),
             (['Choose options', 'Clip from a video', '0:10', '1:00'], {'mode': 'video', 'section': '0:10-1:00'}),
-            (['Choose options', 'Subtitles only', 'ja'], {'mode': 'subtitles', 'o': {'sub_langs': 'ja'}}),
+            (['Choose options', 'Subtitles only', 'ja'], {'mode': 'subtitles', 'o': {'sub_langs': 'ja '}}),
             (['Choose options', 'Cover image only'], {'mode': 'thumbnail'}),
         ):
             with self.subTest(answers):
@@ -264,6 +264,32 @@ class Flow(unittest.TestCase):
         sim = self.play(shared='idlp-result')
         self.assertEqual(sim.events[-2][1], 'File not found')
         self.play('Settings', 'Done')
+
+    def test_tools_without_a_link(self):
+        self.install()
+        for title, mode in (('Health check', 'doctor'), ('Clean up', 'clean'), ('Update yt-dlp and gallery-dl', 'update')):
+            for clipboard in ('', LINK):
+                with self.subTest(title, clipboard=clipboard):
+                    sim = Simulator(self.actions, self.home, self.bin, answers=['Tools', title], clipboard=clipboard,
+                                    empty_is_value=self.empty_is_value)
+                    jobs, real = [], sim.do_AsheKube_app_a_Shell_ExecuteCommandIntent
+
+                    def ashell(p):
+                        if p['openWindow'] != 'open':
+                            return real(p)
+                        jobs.append(json.loads(base64.b64decode((self.folder() / 'job.b64').read_bytes())))
+                    sim.do_AsheKube_app_a_Shell_ExecuteCommandIntent = ashell
+                    sim.run()
+                    self.assertEqual([job['mode'] for job in jobs], [mode])
+                    (self.folder() / 'job.b64').unlink()
+
+    def test_cleared_subtitle_languages(self):
+        self.install()
+        for title in ('Video with subtitles', 'Subtitles only'):
+            self.play('Choose options', title, '', clipboard='https://example.com/x')
+            self.assertEqual(self.result()['status'], 'success')
+            (self.folder() / 'result.b64').unlink()
+            (self.folder() / 'job.b64').unlink()
 
     def test_cleared_text_setting(self):
         self.install()

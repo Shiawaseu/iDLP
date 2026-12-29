@@ -306,6 +306,9 @@ def build(version, repo, engine):
             with s.when(link, 'has no text'):
                 s.alert('No link found', 'Copy a link that starts with https, or share it to iDLP.')
                 s.stop()
+        with s.when(link, 'has no text'):
+            s.comment('Tools need no link, but Set Dictionary Value stops with an error on an empty value.')
+            s.set('link', ' ')
         job = s.parse(s.text('{}'))
         for key, value in (('mode', mode), ('url', link), ('playlist', playlist), ('section', section),
                            ('overrides', overrides)):
@@ -391,7 +394,7 @@ def choose_options(s, overrides):
             s.set('mode', 'audio')
         with choose('Video with subtitles'):
             langs = s.ask('Subtitle languages, separated by commas', 'en')
-            s.set('overrides', s.assign(s.assign(overrides, 'sub_langs', langs), 'subtitles', 'embed'))
+            s.set('overrides', s.assign(s.assign(overrides, 'sub_langs', text(langs, ' ')), 'subtitles', 'embed'))
             s.set('mode', 'video')
         with choose('Clip from a video'):
             start = s.ask('Start time', '0:00')
@@ -400,7 +403,7 @@ def choose_options(s, overrides):
             s.set('mode', 'video')
         with choose('Subtitles only'):
             langs = s.ask('Subtitle languages, separated by commas', 'en')
-            s.set('overrides', s.assign(overrides, 'sub_langs', langs))
+            s.set('overrides', s.assign(overrides, 'sub_langs', text(langs, ' ')))
             s.set('mode', 'subtitles')
         with choose('Cover image only'):
             s.set('mode', 'thumbnail')

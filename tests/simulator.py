@@ -217,6 +217,9 @@ class Simulator:
         return value
 
     def do_setvalueforkey(self, p):
+        # Shortcuts stops with an error when the key or the value is empty.
+        for part in ('WFDictionaryKey', 'WFDictionaryValue'):
+            assert self.value(p[part]) not in (None, ''), f'empty {part} for {self.value(p["WFDictionaryKey"])!r}'
         return {**to_dict(self.value(p['WFDictionary'])),
                 self.value(p['WFDictionaryKey']): self.value(p['WFDictionaryValue'])}
 
