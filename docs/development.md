@@ -46,7 +46,7 @@ The tests drive the compiled shortcut with scripted taps and run its shell comma
 2. Update `VERSION` and `CHANGELOG.md`.
 3. Push a tag such as `v1.0.0`.
 
-The workflow tests, builds, signs and publishes. Apple's signing service may refuse a CI machine. The release then stays a draft, and the job summary lists the three commands that finish it from your Mac.
+The workflow tests, builds, signs and publishes. Signing did not work on GitHub's machine for v1.0.0. When that happens, the release stays a draft, and the job summary lists the three commands that finish it from your Mac.
 
 ## Problems this design avoids
 

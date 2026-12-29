@@ -101,7 +101,7 @@ Click **Add Shortcut**. For your iPhone or iPad, AirDrop `dist/iDLP.shortcut` to
 python3 -m unittest discover -s tests
 ```
 
-**No Mac?** Fork this repository, turn on Actions in the fork, and push a tag that matches the `VERSION` file, such as `v1.0.0`. GitHub then builds the shortcut on a Mac and publishes it as a release. If Apple refuses to sign it there, the release stays a draft and still needs a Mac.
+**No Mac?** Use the ready-made file from the [latest release](https://github.com/Shiawaseu/iDLP/releases/latest). GitHub can build and test a fork for you, but signing did not work on its machines, so that last step needs a real Mac.
 
 [How it works](docs/development.md) explains the code, how to add a setting and how to publish a release.
 
